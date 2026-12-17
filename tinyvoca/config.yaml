@@ -1,7 +1,7 @@
 name: Kartoffel TinyVoca
 version: "0.1.0"
 slug: tinyvoca
-description: Deutsche Sprachausgabe für Assist über Wyoming
+description: 73 deutsche Stimmen für Assist und automatische Ansagen direkt bei dir zu Hause
 arch: [amd64]
 startup: application
 boot: manual

@@ -1,29 +1,47 @@
-# Kartoffel TinyVoca 0.1.0
+# Deine erste Ansage mit Kartoffel TinyVoca
 
-Deutsche Sprachausgabe für Assist über Wyoming. Nur für amd64. Die App verarbeitet Klartext mit 1 bis 400 Zeichen und berechnet eine Ansage zur Zeit. Audio beginnt nach vollständiger Berechnung. Keine Spracherkennung.
+Für den Einstieg reicht die voreingestellte Stimme `m10`. Du kannst sie später jederzeit wechseln. Wenn du bereits einen Sprachassistenten nutzt, lege zum Ausprobieren ein zweites Profil an. So kannst du beide Stimmen direkt vergleichen.
 
-## Installation als lokale App
+## Mit Assist verbinden
 
-1. Freien Arbeitsspeicher innerhalb der HA-VM prüfen. Der lokale Testprozess erreichte etwa 630 MiB für kurze Ansagen. Container, längere Texte, parallele Dienste und Installation können mehr benötigen. Bei knappen Ressourcen vorerst nicht starten.
-2. ZIP entpacken und den gesamten Ordner tinyvoca in die Freigabe local_apps kopieren. Bei älteren Installationen heißt die Freigabe addons. Die Datei config.yaml liegt direkt unter local_apps/tinyvoca/. Keine Dateien in der HA-Konfiguration ersetzen.
-3. Unter Einstellungen → Apps den App-Store öffnen, im Menü nach Updates suchen und bei den lokalen Apps Kartoffel TinyVoca installieren. Für den Build werden Internetzugriff und freier Plattenplatz für Python, PyTorch und Modell benötigt. Die erste Installation kann mehrere Minuten dauern.
-4. App manuell starten, Protokoll auf die Meldung über 73 Stimmen prüfen. Autostart und Watchdog erst nach erfolgreichem Test einschalten. Die TCP-Prüfung prüft die Erreichbarkeit des Ports.
-5. Unter Einstellungen → Geräte & Dienste die Integration Wyoming Protocol hinzufügen. Als Host den auf der App-Infoseite angegebenen internen Hostnamen verwenden (üblicherweise local-tinyvoca), Port 10250. Keine Portfreigabe im LAN erforderlich.
-6. In einem separaten Assist-Profil Deutsch und TinyVoca für die Sprachausgabe auswählen. Eine Ansage testen. Erst anschließend bei Bedarf dem Voice PE zuweisen. Das bisherige Profil behalten.
+1. Starte **Kartoffel TinyVoca** und öffne das Protokoll. Sobald die App 73 Stimmen meldet, ist sie bereit.
+2. Kopiere den **Hostnamen** von der Infoseite der App.
+3. Öffne **Einstellungen → Geräte & Dienste → Integration hinzufügen** und wähle **Wyoming Protocol**.
+4. Trage den kopierten Hostnamen und den Port `10250` ein. Die Verbindung läuft intern. Du brauchst keine Portfreigabe am Router.
+5. Öffne unter **Einstellungen → Sprachassistenten** dein neues Profil. Wähle **Deutsch** und unter **Sprachausgabe** die neu hinzugefügte Wyoming-Stimme.
+6. Probiere einen kurzen Satz aus, etwa „Guten Morgen! Heute wird es sonnig.“ Wenn dir die Stimme gefällt, kannst du das Profil deinem Home Assistant Voice PE zuweisen.
 
-## Einstellungen
+## Stimme und Leistung anpassen
 
-- voice wählt die Standardstimme. m10 ist voreingestellt. Eine ausdrücklich im Assist-Profil gewählte Stimme hat Vorrang.
-- threads begrenzt PyTorch auf einen oder zwei Rechenthreads. Mit einem beginnen.
-- cache_mib begrenzt die gespeicherten PCM-Audiodaten im RAM auf 0 bis 32 MiB. Standard 0. Bei aktivem Cache bleiben Texte und Ton bis zur Verdrängung oder zum Neustart im Prozess. Keine Speicherung auf Platte. Änderungen nach Speichern und Neustart wirksam.
-- log_level wählt INFO, WARNING oder ERROR. Der Server protokolliert keine Ansagetexte.
+Öffne in der App den Reiter **Konfiguration**. Speichere deine Änderungen und starte die App anschließend neu.
 
-## Rückweg
+| Einstellung | Was du damit bestimmst |
+| --- | --- |
+| Standardstimme (`voice`) | Probiere zum Vergleich `m10` und `f01` aus. Eine im Assist-Profil ausdrücklich gewählte Stimme hat Vorrang. |
+| CPU-Threads (`threads`) | Beginne mit einem Thread. Wenn die erste Ansage lange auf sich warten lässt, probiere zwei aus. |
+| Zwischenspeicher (`cache_mib`) | Mit 0 bleibt der Speicher aus. Für wiederkehrende Ansagen kannst du bis zu 32 MiB Audiodaten im Arbeitsspeicher halten. |
+| Protokoll (`log_level`) | `INFO` zeigt auch den Start der App. Mit `WARNING` oder `ERROR` erhältst du weniger Meldungen. |
 
-Vorheriges Assist-Profil auswählen, nur den neuen Wyoming-Eintrag entfernen und die App stoppen. Bei Bedarf deinstallieren. Andere Wyoming-Dienste unverändert lassen.
+Bei aktivem Zwischenspeicher bleiben Text und Ton im Arbeitsspeicher, bis neuere Ansagen sie verdrängen oder du die App neu startest. Die App schreibt die Ansagen weder ins Protokoll noch auf die Festplatte.
 
-## Herkunft und Teststand
+## Wenn die Antwort auf sich warten lässt
 
-[Modell und Inferenzcode von SebastianBodza](https://huggingface.co/SebastianBodza/Kartoffel-TinyVoca-v0.4/tree/951ac56bb006e0b549ef8c0e214736c2d6c1a023), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Der Build lädt diese feste Revision. Ausgabe als 24 kHz Mono-PCM mit 16 Bit. Der Betrieb ist lokal. Kein HA-API-Token erforderlich.
+TinyVoca berechnet jeweils eine Ansage vollständig, bevor die Wiedergabe beginnt. Kurze Sätze sind deshalb schneller zu hören. Teile längere Texte in Abschnitte mit höchstens 400 Zeichen auf.
 
-Die Python-Anwendung wurde mit echtem Modell über eine lokale Wyoming-Verbindung getestet. Containerbau, Supervisor-Start und Voice PE sind noch offen. [Lokale Apps](https://contributors.home-assistant.io/apps/first-app/) und [Wyoming](https://www.home-assistant.io/integrations/wyoming/).
+Falls gar kein Ton kommt, prüfe zuerst das App-Protokoll und vergleiche den Hostnamen mit dem Eintrag in Wyoming. Der optionale Watchdog prüft, ob der Port erreichbar ist. Ob tatsächlich Ton zu hören ist, prüfst du am besten mit einer kurzen Ansage.
+
+## Installation und Speicherbedarf
+
+Die [Installation über den App-Store](https://github.com/wfa001/ha-tinyvoca#so-hörst-du-die-erste-ansage) benötigt Internetzugriff und kann einige Minuten dauern. Für die spätere Sprachausgabe genügt das lokale Netzwerk.
+
+Für eine manuelle Installation entpackst du das Repository und kopierst den Ordner `tinyvoca` in die Freigabe `local_apps` (bei älteren Systemen `addons`). Die Datei `config.yaml` liegt dann direkt in `local_apps/tinyvoca/`. Suche im App-Store nach Updates und installiere die App unter **Lokale Apps**.
+
+Im lokalen Test mit zwei Stimmen benötigte der Python-Prozess für kurze Ansagen in der Spitze rund 630 MiB RAM. Plane zusätzlichen Platz für Home Assistant, andere Apps und längere Texte ein. Getestet wurde die Sprachübertragung über Wyoming. Der Container-Build und die Wiedergabe über Voice PE sind noch nicht verifiziert.
+
+## Zur bisherigen Stimme zurückkehren
+
+Wähle dein bisheriges Assist-Profil und stoppe TinyVoca. Wenn du die App entfernen möchtest, lösche den zugehörigen Wyoming-Eintrag und deinstalliere die App. Andere Wyoming-Dienste kannst du behalten.
+
+## Technische Angaben
+
+Modell und Inferenzcode stammen von [SebastianBodza](https://huggingface.co/SebastianBodza/Kartoffel-TinyVoca-v0.4/tree/951ac56bb006e0b549ef8c0e214736c2d6c1a023) und stehen unter [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Die App überträgt Mono-Audio mit 24 kHz und 16 Bit über [Wyoming](https://www.home-assistant.io/integrations/wyoming/).
