@@ -1,0 +1,5 @@
+wyoming==1.12.0
+numpy==2.5.5
+safetensors==0.8.0
+huggingface-hub==2.8.0
+torch==2.16.0+cpu
