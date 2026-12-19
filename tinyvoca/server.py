@@ -16,7 +16,7 @@ from wyoming.server import AsyncEventHandler, AsyncServer
 from wyoming.tts import Synthesize
 
 ROOT = Path(__file__).resolve().parent / "model"
-SOURCE = "https://huggingface.co/SebastianBodza/Kartoffel-TinyVoca-v0.6"
+SOURCE = "https://huggingface.co/SebastianBodza/Kartoffel-TinyVoca-v" + os.environ.get("MODEL_VERSION", "0.6")
 
 
 class Engine:
@@ -39,7 +39,7 @@ class Engine:
         self.voices.insert(0, default)
         self.lock = asyncio.Lock()
         meta = dict(attribution=Attribution(name="SebastianBodza", url=SOURCE),
-                    installed=True, version="0.6", description="Kartoffel TinyVoca Deutsch")
+                    installed=True, version=SOURCE.rsplit("-v", 1)[1], description="Kartoffel TinyVoca Deutsch")
         self.info = Info(tts=[TtsProgram(name="Kartoffel-TinyVoca", voices=[
             TtsVoice(name=v, languages=["de_DE"], **meta) for v in self.voices
         ], **meta)])

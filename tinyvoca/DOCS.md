@@ -45,3 +45,11 @@ Wähle dein bisheriges Assist-Profil und stoppe TinyVoca. Wenn du die App entfer
 ## Technische Angaben
 
 Modell und Inferenzcode stammen von [SebastianBodza](https://huggingface.co/SebastianBodza/Kartoffel-TinyVoca-v0.6/tree/b4eecc2dbec76c85449f85801ef22d60a6b60b71) und stehen unter [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Die App überträgt Mono-Audio mit 24 kHz und 16 Bit über [Wyoming](https://www.home-assistant.io/integrations/wyoming/).
+
+## Modellversionen
+
+Die App fragt beim ersten Start und danach alle 24 Stunden den öffentlichen Modellkatalog von SebastianBodza auf Hugging Face ab. Sie berücksichtigt stabile Versionsnummern wie v0.6 und v0.10. Im Protokoll stehen die installierte und die neueste gefundene Modellversion. Bei Verbindungsfehlern versucht sie es nach einer Stunde erneut. Die Sprachausgabe funktioniert auch offline.
+
+Bei einer neueren Version erscheint einmalig eine dauerhafte Benachrichtigung in Home Assistant. Dafür benötigt die App Zugriff auf die Core-API. Nur der separate Prüfprozess erhält das Supervisor-Token. Die Anfrage an Hugging Face enthält weder das Token noch Sprachdaten. Mit `model_check: false` und einem Neustart schaltest du die Abfrage ab. Die App-Berechtigung bleibt bestehen.
+
+Das Modell ist an die App-Version gebunden. Warte auf eine passende App-Version und installiere sie im App-Store. Lass automatische App-Updates ausgeschaltet, wenn du den Zeitpunkt selbst bestimmen möchtest.

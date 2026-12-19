@@ -1,3 +1,8 @@
+# Version 0.2.1
+
+- Die App meldet neue Modellversionen in Home Assistant. Die Installation bleibt manuell.
+- Die abschaltbare Prüfung benötigt Internetzugriff und die Meldung nutzt die Core-API.
+
 # Version 0.2.0
 
 - Kartoffel TinyVoca v0.6 spricht mit neutralem Ausdruck. Deine eingestellte Stimme bleibt erhalten.

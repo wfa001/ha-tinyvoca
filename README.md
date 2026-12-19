@@ -4,6 +4,8 @@ Wähle aus 73 deutschen Stimmen die passende für dein Zuhause. Kartoffel TinyVo
 
 Die Sprache entsteht direkt auf deinem Home-Assistant-System. Nach der Installation funktioniert die Sprachausgabe auch ohne Internet. Eine Grafikkarte brauchst du dafür nicht.
 
+Die App prüft täglich auf neue Modellversionen bei Hugging Face und informiert dich über die Home-Assistant-Core-API. Du kannst die Prüfung [abschalten](tinyvoca/DOCS.md#modellversionen). Das Modell wird nur mit einem App-Update ersetzt.
+
 ## So hörst du die erste Ansage
 
 1. Öffne in Home Assistant **Einstellungen → Apps → App-Store** und wähle im Menü **Repositories**.
