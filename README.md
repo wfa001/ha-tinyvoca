@@ -21,4 +21,4 @@ Für häufige Ansagen lässt sich ein Zwischenspeicher aktivieren. Dann kann Tin
 
 ## Sprachmodell
 
-Die App verwendet [Kartoffel-TinyVoca v0.4 von SebastianBodza](https://huggingface.co/SebastianBodza/Kartoffel-TinyVoca-v0.4) unter [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Die App verwendet [Kartoffel-TinyVoca v0.6 von SebastianBodza](https://huggingface.co/SebastianBodza/Kartoffel-TinyVoca-v0.6) unter [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

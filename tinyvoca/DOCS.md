@@ -44,4 +44,4 @@ Wähle dein bisheriges Assist-Profil und stoppe TinyVoca. Wenn du die App entfer
 
 ## Technische Angaben
 
-Modell und Inferenzcode stammen von [SebastianBodza](https://huggingface.co/SebastianBodza/Kartoffel-TinyVoca-v0.4/tree/951ac56bb006e0b549ef8c0e214736c2d6c1a023) und stehen unter [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Die App überträgt Mono-Audio mit 24 kHz und 16 Bit über [Wyoming](https://www.home-assistant.io/integrations/wyoming/).
+Modell und Inferenzcode stammen von [SebastianBodza](https://huggingface.co/SebastianBodza/Kartoffel-TinyVoca-v0.6/tree/b4eecc2dbec76c85449f85801ef22d60a6b60b71) und stehen unter [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Die App überträgt Mono-Audio mit 24 kHz und 16 Bit über [Wyoming](https://www.home-assistant.io/integrations/wyoming/).

@@ -1,3 +1,7 @@
+# Version 0.2.0
+
+- Kartoffel TinyVoca v0.6 spricht mit neutralem Ausdruck. Deine eingestellte Stimme bleibt erhalten.
+
 # Version 0.1.0
 
 - Wähle aus 73 deutschen Stimmen für Assist und automatische Ansagen.

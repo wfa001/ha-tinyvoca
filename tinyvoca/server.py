@@ -16,7 +16,7 @@ from wyoming.server import AsyncEventHandler, AsyncServer
 from wyoming.tts import Synthesize
 
 ROOT = Path(__file__).resolve().parent / "model"
-SOURCE = "https://huggingface.co/SebastianBodza/Kartoffel-TinyVoca-v0.4"
+SOURCE = "https://huggingface.co/SebastianBodza/Kartoffel-TinyVoca-v0.6"
 
 
 class Engine:
@@ -31,15 +31,15 @@ class Engine:
         if not (ROOT / "model.safetensors").is_file():
             raise FileNotFoundError("Modell fehlt. Siehe README.md")
         sys.path.insert(0, str(ROOT))
-        from kartoffel_tinyvoca_v4 import KartoffelTinyVocaV4
-        self.model = KartoffelTinyVocaV4.from_pretrained(str(ROOT), device="cpu", frontend="own")
+        from kartoffel_tinyvoca_v6 import KartoffelTinyVocaV6
+        self.model = KartoffelTinyVocaV6.from_pretrained(str(ROOT), device="cpu", frontend="own")
         self.default = default
         self.voices = list(self.model.voices_list)
         self.voices.remove(default)
         self.voices.insert(0, default)
         self.lock = asyncio.Lock()
         meta = dict(attribution=Attribution(name="SebastianBodza", url=SOURCE),
-                    installed=True, version="0.4", description="Kartoffel TinyVoca Deutsch")
+                    installed=True, version="0.6", description="Kartoffel TinyVoca Deutsch")
         self.info = Info(tts=[TtsProgram(name="Kartoffel-TinyVoca", voices=[
             TtsVoice(name=v, languages=["de_DE"], **meta) for v in self.voices
         ], **meta)])
@@ -50,7 +50,7 @@ class Engine:
             self.cache.move_to_end(key)
             return self.cache[key]
         torch.set_num_threads(self.threads)
-        samples = np.asarray(self.model.synthesize(text, voice=voice, flow_steps=2))
+        samples = np.asarray(self.model.synthesize(text, voice=voice, emotion="neutral"))
         if samples.ndim != 1 or not samples.size or not np.isfinite(samples).all():
             raise ValueError("Ungültige Audiodaten")
         pcm = (np.clip(samples, -1, 1) * 32767).astype("<i2").tobytes()
