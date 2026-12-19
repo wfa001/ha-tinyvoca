@@ -20,6 +20,7 @@ Für den Einstieg reicht die voreingestellte Stimme `m10`. Du kannst sie später
 | Standardstimme (`voice`) | Probiere zum Vergleich `m10` und `f01` aus. Eine im Assist-Profil ausdrücklich gewählte Stimme hat Vorrang. |
 | CPU-Threads (`threads`) | Beginne mit einem Thread. Wenn die erste Ansage lange auf sich warten lässt, probiere zwei aus. |
 | Zwischenspeicher (`cache_mib`) | Mit 0 bleibt der Speicher aus. Für wiederkehrende Ansagen kannst du bis zu 32 MiB Audiodaten im Arbeitsspeicher halten. |
+| Modellprüfung (`model_check`) | Standardmäßig aktiv. Mit `false` und einem Neustart beendest du die tägliche Abfrage bei Hugging Face. |
 | Protokoll (`log_level`) | `INFO` zeigt auch den Start der App. Mit `WARNING` oder `ERROR` erhältst du weniger Meldungen. |
 
 Bei aktivem Zwischenspeicher bleiben Text und Ton im Arbeitsspeicher, bis neuere Ansagen sie verdrängen oder du die App neu startest. Die App schreibt die Ansagen weder ins Protokoll noch auf die Festplatte.
@@ -36,7 +37,9 @@ Die [Installation über den App-Store](https://github.com/wfa001/ha-tinyvoca#so-
 
 Für eine manuelle Installation entpackst du das Repository und kopierst den Ordner `tinyvoca` in die Freigabe `local_apps` (bei älteren Systemen `addons`). Die Datei `config.yaml` liegt dann direkt in `local_apps/tinyvoca/`. Suche im App-Store nach Updates und installiere die App unter **Lokale Apps**.
 
-Im lokalen Test mit zwei Stimmen benötigte der Python-Prozess für kurze Ansagen in der Spitze rund 630 MiB RAM. Plane zusätzlichen Platz für Home Assistant, andere Apps und längere Texte ein. Getestet wurde die Sprachübertragung über Wyoming. Der Container-Build und die Wiedergabe über Voice PE sind noch nicht verifiziert.
+Die App-Version 0.2.1 wurde unter Home Assistant auf einem amd64-System erfolgreich gebaut und gestartet. Alle 73 Stimmen standen zur Verfügung.
+
+Bei einem früheren Test mit zwei Stimmen benötigte der Python-Prozess für kurze Ansagen in der Spitze rund 630 MiB RAM. Der Speicherbedarf kann je nach Modellversion und Textlänge abweichen. Plane zusätzlich Speicher für Home Assistant und andere Apps ein.
 
 ## Zur bisherigen Stimme zurückkehren
 
