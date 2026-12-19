@@ -1,5 +1,6 @@
 import json
 import os
+import re
 from collections import OrderedDict
 import asyncio
 import logging
@@ -45,6 +46,7 @@ class Engine:
         ], **meta)])
 
     def render(self, text, voice):
+        text = re.sub(r"\bHome\s+Assist[ae]nt\b", "Houm Assistent", text, flags=re.IGNORECASE)
         key = (voice, text)
         if key in self.cache:
             self.cache.move_to_end(key)

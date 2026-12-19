@@ -1,3 +1,7 @@
+# Version 0.2.2
+
+- Für die Sprachausgabe werden „Home Assistant“ und „Home Assistent“ als „Houm Assistent“ gesprochen. Der angezeigte Text bleibt unverändert.
+
 # Version 0.2.1
 
 - Die App meldet neue Modellversionen in Home Assistant. Die Installation bleibt manuell.
