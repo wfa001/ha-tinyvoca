@@ -4,6 +4,8 @@ Wähle aus 73 deutschen Stimmen die passende für dein Zuhause. Kartoffel TinyVo
 
 Die Sprache entsteht direkt auf deinem Home-Assistant-System. Nach der Installation funktioniert die Sprachausgabe auch ohne Internet. Eine Grafikkarte brauchst du dafür nicht.
 
+Eine Ansage darf bis zu 1.500 Zeichen lang sein. TinyVoca teilt längere Texte automatisch auf und gibt sie mit kurzen Pausen als eine Ansage aus.
+
 ## So hörst du die erste Ansage
 
 1. Öffne in Home Assistant **Einstellungen → Apps → App-Store** und wähle im Menü **Repositories**.

@@ -20,6 +20,31 @@ ROOT = Path(__file__).resolve().parent / "model"
 SOURCE = "https://huggingface.co/SebastianBodza/Kartoffel-TinyVoca-v" + os.environ.get("MODEL_VERSION", "0.6")
 
 
+MAX_TEXT = 1500
+MAX_SECTION = 400
+_SENTENCE = re.compile(r'[.!?…]+[»“”"’)]*(?=\s)|\n+')
+_CLAUSE = re.compile(r'[,;:–—](?=\s)')
+_ABBREVIATION = re.compile(r'(?i)(?:\b(?:z|b|u|a|d|h|dr|prof|bzw|ca|nr|usw|vgl|ggf|inkl)|\d{1,2})\.$')
+
+
+def sections(text):
+    """Split normalized input without changing the pronunciation of short requests."""
+    while len(text) > MAX_SECTION:
+        window = text[:MAX_SECTION + 1]
+        ends = [m.end() for m in _SENTENCE.finditer(window)
+                if m.end() <= MAX_SECTION and window[:m.end()].strip()
+                and not _ABBREVIATION.search(window[:m.end()])]
+        if not ends:
+            ends = [m.end() for m in _CLAUSE.finditer(window)]
+        if not ends:
+            ends = [m.start() for m in re.finditer(r'\s', window) if m.start()]
+        cut = ends[-1] if ends else MAX_SECTION
+        yield text[:cut].rstrip()
+        text = text[cut:].lstrip()
+    if text:
+        yield text
+
+
 class Engine:
     def __init__(self, default, threads=1, cache_mib=0):
         self.cache = OrderedDict()
@@ -46,7 +71,6 @@ class Engine:
         ], **meta)])
 
     def render(self, text, voice):
-        text = re.sub(r"\bHome\s+Assist[ae]nt\b", "Houm Assistent", text, flags=re.IGNORECASE)
         key = (voice, text)
         if key in self.cache:
             self.cache.move_to_end(key)
@@ -78,20 +102,27 @@ class Handler(AsyncEventHandler):
         req = Synthesize.from_event(event)
         voice = (req.voice and req.voice.name) or e.default
         text = req.text.strip()
-        if voice not in e.voices or not 1 <= len(text) <= 400:
+        if voice not in e.voices or not 1 <= len(text) <= MAX_TEXT:
             await self.write_event(Error(text="Stimme oder Textlänge ungültig", code="invalid").event())
             return False
-        try:
-            async with e.lock:
-                pcm = await asyncio.to_thread(e.render, text, voice)
-        except Exception as exc:
-            logging.error("Synthesefehler: %s", type(exc).__name__)
-            await self.write_event(Error(text="Sprachausgabe fehlgeschlagen", code="tts").event())
-            return False
+        text = re.sub(r"\bHome\s+Assist[ae]nt\b", "Houm Assistent", text, flags=re.IGNORECASE)
         fmt = dict(rate=e.model.sample_rate, width=2, channels=1)
-        await self.write_event(AudioStart(**fmt).event())
-        for pos in range(0, len(pcm), 4800):
-            await self.write_event(AudioChunk(audio=pcm[pos:pos+4800], **fmt).event())
+        for index, part in enumerate(sections(text)):
+            try:
+                async with e.lock:
+                    pcm = await asyncio.to_thread(e.render, part, voice)
+            except Exception as exc:
+                logging.error("Synthesefehler: %s", type(exc).__name__)
+                await self.write_event(Error(text="Sprachausgabe fehlgeschlagen", code="tts").event())
+                return False
+            if index == 0:
+                await self.write_event(AudioStart(**fmt).event())
+            else:
+                # 150 ms of silence between sections, mono signed 16-bit PCM.
+                pause = bytes(fmt["rate"] * 150 // 1000 * fmt["width"])
+                await self.write_event(AudioChunk(audio=pause, **fmt).event())
+            for pos in range(0, len(pcm), 4800):
+                await self.write_event(AudioChunk(audio=pcm[pos:pos+4800], **fmt).event())
         await self.write_event(AudioStop().event())
         return True
 

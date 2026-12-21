@@ -1,3 +1,8 @@
+# Version 0.3.0
+
+- Ansagen mit bis zu 1.500 Zeichen werden in Abschnitten von höchstens 400 Zeichen erzeugt und als ein Audiostream ausgegeben.
+- Kurze Ansagen, Stimmen und Modellversion bleiben unverändert.
+
 # Version 0.2.2
 
 - Für die Sprachausgabe werden „Home Assistant“ und „Home Assistent“ als „Houm Assistent“ gesprochen. Der angezeigte Text bleibt unverändert.

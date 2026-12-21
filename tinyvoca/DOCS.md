@@ -27,7 +27,9 @@ Bei aktivem Zwischenspeicher bleiben Text und Ton im Arbeitsspeicher, bis neuere
 
 ## Wenn die Antwort auf sich warten lässt
 
-TinyVoca berechnet jeweils eine Ansage vollständig, bevor die Wiedergabe beginnt. Kurze Sätze sind deshalb schneller zu hören. Teile längere Texte in Abschnitte mit höchstens 400 Zeichen auf.
+TinyVoca nimmt bis zu 1.500 Zeichen pro Ansage an. Ab 401 Zeichen teilt die App den Text vorzugsweise zwischen Sätzen auf. Bei langen Sätzen verwendet sie Satzzeichen oder Wortgrenzen. Nur Wörter mit mehr als 400 Zeichen werden getrennt.
+
+Die App sendet die Abschnitte mit kurzen Pausen als einen Wyoming-Audiostream. Wann die Wiedergabe beginnt, hängt auch vom Abspielgerät und dessen Pufferung ab. Überlange Anfragen werden abgelehnt. Eigene Textgrenzen vorgeschalteter Assistenten gelten weiterhin.
 
 Falls gar kein Ton kommt, prüfe zuerst das App-Protokoll und vergleiche den Hostnamen mit dem Eintrag in Wyoming. Der optionale Watchdog prüft, ob der Port erreichbar ist. Ob tatsächlich Ton zu hören ist, prüfst du am besten mit einer kurzen Ansage.
 

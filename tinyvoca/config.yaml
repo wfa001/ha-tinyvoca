@@ -1,5 +1,5 @@
 name: Kartoffel TinyVoca
-version: "0.2.2"
+version: "0.3.0"
 homeassistant_api: true
 slug: tinyvoca
 description: 73 deutsche Stimmen für Assist und automatische Ansagen direkt bei dir zu Hause
