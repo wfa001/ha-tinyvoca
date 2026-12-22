@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TinyVoca · Modellverwaltung</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.5 system-ui,sans-serif;--accent:#007d78}
+body{margin:0 auto;padding:24px;max-width:680px}h1{font-size:1.55rem;margin:0 0 16px}
+section{padding:18px;border-radius:16px;background:color-mix(in srgb,var(--accent) 10%,Canvas);overflow-wrap:anywhere}
+strong{font-size:1.16rem}#active{display:block;margin-top:6px}label{display:block;margin-top:16px}
+input[type=text]{box-sizing:border-box;width:100%;margin-top:5px;border:1px solid #879999;border-radius:8px;padding:12px;font:inherit}
+fieldset{padding:0;border:0;margin:0;min-width:0}button{border:1px solid #8889;border-radius:10px;font:inherit;padding:9px 14px;cursor:pointer;background:Canvas}
+button[value=apply]{background:var(--accent);color:white}button:disabled{opacity:.5}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}small{display:block;opacity:.85}
+#msg{padding:12px 0;font-weight:600}#msg.bad{color:#d75532}
+</style>
+<h1>Kartoffel TinyVoca</h1>
+<section><strong id="version">Modell wird abgefragt …</strong><span id="active"></span></section>
+<form id="settings">
+<fieldset disabled>
+<label>Hugging-Face-Repository<input name="repo" type="text" required maxlength="193" spellcheck="false"></label>
+<label>Revision<input name="revision" type="text" required maxlength="160" spellcheck="false"></label>
+<small>Branch, Tag oder Commit, zum Beispiel main oder v0.4</small>
+<label><input name="older" type="checkbox" value="yes"> Älteres Modell für diesen Wechsel ausdrücklich erlauben</label>
+<nav>
+<button value="check">Quelle prüfen</button>
+<button value="apply">Modell aktivieren</button>
+<button value="download">Erneut herunterladen</button>
+<button value="reset" formnovalidate>Standard wiederherstellen</button>
+</nav>
+</fieldset>
+<div role="status" id="msg"></div>
+<small>Die Prüfung liest nur Metadaten und Konfiguration. Beim Aktivieren werden vorhandene Modelldateien wiederverwendet. Erneut herunterladen lädt und aktiviert eine frische Kopie. Standard stellt SebastianBodza/Kartoffel-TinyVoca-Small auf main wieder her.</small>
+</form>
+<script>
+const form=document.querySelector('form'), fields=form.elements, box=form.querySelector('fieldset');
+const msg=document.querySelector('#msg');
+function fail(e){msg.textContent=String(e);msg.className='bad';box.disabled=false}
+async function refresh(fill){
+ const r=await fetch('./status',{cache:'no-store'});
+ if(!r.ok)throw Error('Modellstatus nicht erreichbar');
+ const s=await r.json(), m=s.active;
+ document.querySelector('#version').textContent='Aktiv · Modell v'+m.version;
+ document.querySelector('#active').textContent=m.repo+' · '+m.revision+' · '+m.commit.slice(0,12);
+ if(fill && !s.busy && !s.failed){fields.repo.value=m.repo;fields.revision.value=m.revision}
+ if(!fields.repo.value && !s.busy){fields.repo.value=m.repo;fields.revision.value=m.revision}
+ msg.textContent=s.message;msg.className=s.failed?'bad':'';
+ box.disabled=s.busy;
+ if(s.busy)setTimeout(()=>refresh(fill).catch(fail),800)
+}
+form.onsubmit=async ev=>{
+ ev.preventDefault();
+ const action=ev.submitter.value;
+ const data=new URLSearchParams(new FormData(form));data.set('action',action);
+ fields.older.checked=false;box.disabled=true;
+ try{
+  const r=await fetch('./change',{method:'POST',headers:{'X-Model-Token':'CSRF_TOKEN'},body:data});
+  if(!r.ok)throw Error(await r.text());
+  setTimeout(()=>refresh(action!=='check').catch(fail),350);
+ }catch(e){fail(e)}
+};
+refresh(true).catch(fail)
+</script>
+</html>

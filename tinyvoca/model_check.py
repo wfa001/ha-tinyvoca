@@ -3,14 +3,13 @@ import json
 import logging
 import os
 from pathlib import Path
-import re
 import subprocess
 import sys
 import time
 from urllib.request import build_opener, HTTPRedirectHandler, ProxyHandler, Request
 
-PREFIX = "SebastianBodza/Kartoffel-TinyVoca-v"
-INDEX = "https://huggingface.co/api/models?author=SebastianBodza&search=Kartoffel-TinyVoca&limit=100"
+from models import STORE, inspect_source
+
 NOTIFY = "http://supervisor/core/api/services/persistent_notification/create"
 STATE = Path("/data/model_check")
 DAY = 86400
@@ -21,59 +20,46 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
-def version(value):
-    parts = [int(x) for x in value.split(".")]
-    return tuple(parts + [0] * (3 - len(parts)))
-
-
-def newest(models):
-    versions = []
-    for model in models:
-        name = model.get("id", "")
-        if name.startswith(PREFIX) and not model.get("private") and not model.get("disabled"):
-            suffix = name[len(PREFIX):]
-            if re.fullmatch(r"[0-9]{1,6}(?:\.[0-9]{1,6}){1,2}", suffix):
-                versions.append(suffix)
-    return max(versions, key=version)
-
-
-def check(installed, token, state):
+def check(active, token, state):
     client = build_opener(ProxyHandler({}), NoRedirect())
-    with client.open(INDEX, timeout=15) as result:
-        latest = newest(json.loads(result.read(2_000_000)))
-    logging.info("Modell installiert v%s, verfügbar v%s", installed, latest)
-    if version(latest) > version(installed) and latest != state.get("notified"):
+    latest, _ = inspect_source(active["repo"], active["revision"])
+    logging.info("Modell installiert v%s, verfügbar v%s", active["version"], latest["version"])
+    if (latest["commit"] != active["commit"] and latest["commit"] != state.get("notified")
+            and int(latest["version"][2:]) >= int(active["version"][2:])):
         payload = {
             "notification_id": "kartoffel_tinyvoca_model",
-            "title": f"TinyVoca v{latest} auf Hugging Face verfügbar",
-            "message": f"Installiert ist v{installed}. [Modell v{latest}]"
-                       f"(https://huggingface.co/{PREFIX}{latest}) ist veröffentlicht. "
-                       "Bitte warte auf eine passende App-Version und aktualisiere sie "
-                       "manuell im App-Store. Das Modell bleibt bis dahin unverändert.",
+            "title": f"TinyVoca v{latest['version']} auf Hugging Face verfügbar",
+            "message": f"Installiert ist v{active['version']}. Eine neue Revision ist verfügbar. "
+                       "Öffne die Modellverwaltung der App zum Prüfen und Aktivieren.",
         }
         request = Request(NOTIFY, data=json.dumps(payload).encode(),
                           headers={"Authorization": "Bearer " + token,
                                    "Content-Type": "application/json"})
         with client.open(request, timeout=15):
-            state["notified"] = latest
-    state.update(checked=time.time(), installed=installed, latest=latest)
+            state["notified"] = latest["commit"]
+    state.update(checked=time.time(), installed=active["commit"], latest=latest["version"])
 
 
 def monitor():
     logging.basicConfig(level=logging.INFO)
     token = os.environ.pop("SUPERVISOR_TOKEN")
-    installed = os.environ["MODEL_VERSION"]
     path = STATE / "status.json"
     try:
         state = json.loads(path.read_text())
     except (OSError, ValueError):
         state = {}
     while True:
-        delay = state.get("checked", 0) + DAY - time.time()
-        if state.get("installed") == installed and 0 < delay <= DAY:
-            time.sleep(delay)
         try:
-            check(installed, token, state)
+            active = json.loads((STORE / "active.json").read_text())["active"]
+        except (OSError, ValueError, KeyError):
+            time.sleep(20)
+            continue
+        delay = state.get("checked", 0) + DAY - time.time()
+        if state.get("installed") == active["commit"] and 0 < delay <= DAY:
+            time.sleep(min(delay, 600))
+            continue
+        try:
+            check(active, token, state)
             tmp = path.with_suffix(".tmp")
             tmp.write_text(json.dumps(state))
             tmp.replace(path)

@@ -5,6 +5,9 @@ from collections import OrderedDict
 import asyncio
 import logging
 import sys
+from threading import Thread
+from models import BUNDLED, Manager, STORE, DEFAULT, version
+from manager_ui import serve
 from functools import partial
 from pathlib import Path
 
@@ -15,10 +18,6 @@ from wyoming.error import Error
 from wyoming.info import Attribution, Describe, Info, TtsProgram, TtsVoice
 from wyoming.server import AsyncEventHandler, AsyncServer
 from wyoming.tts import Synthesize
-
-ROOT = Path(__file__).resolve().parent / "model"
-SOURCE = "https://huggingface.co/SebastianBodza/Kartoffel-TinyVoca-v" + os.environ.get("MODEL_VERSION", "0.6")
-
 
 MAX_TEXT = 1500
 MAX_SECTION = 400
@@ -46,7 +45,7 @@ def sections(text):
 
 
 class Engine:
-    def __init__(self, default, threads=1, cache_mib=0):
+    def __init__(self, default, threads=1, cache_mib=0, folder=BUNDLED, meta=None):
         self.cache = OrderedDict()
         self.limit = cache_mib * 1024**2
         self.threads = threads
@@ -54,18 +53,25 @@ class Engine:
         cpu = Path("/proc/cpuinfo")
         if cpu.exists() and "avx2" not in cpu.read_text().split():
             torch.backends.mkldnn.enabled = False
-        if not (ROOT / "model.safetensors").is_file():
-            raise FileNotFoundError("Modell fehlt. Siehe README.md")
-        sys.path.insert(0, str(ROOT))
+        # Import only the audited runtime in the image. Never import from the cache.
+        if str(BUNDLED) not in sys.path:
+            sys.path.insert(0, str(BUNDLED))
+        from kartoffel_tinyvoca_v4 import KartoffelTinyVocaV4
         from kartoffel_tinyvoca_v6 import KartoffelTinyVocaV6
-        self.model = KartoffelTinyVocaV6.from_pretrained(str(ROOT), device="cpu", frontend="own")
+        cfg = json.loads((folder / "config.json").read_text())
+        expressive = bool(cfg.get("emotions"))
+        loader = KartoffelTinyVocaV6 if expressive else KartoffelTinyVocaV4
+        self.kwargs = {"emotion": "neutral"} if expressive else {}
+        self.model = loader.from_pretrained(str(folder), device="cpu", frontend="own")
+        repo = meta["repo"] if meta else DEFAULT
+        url = "https://huggingface.co/" + repo
         self.default = default
         self.voices = list(self.model.voices_list)
         self.voices.remove(default)
         self.voices.insert(0, default)
         self.lock = asyncio.Lock()
-        meta = dict(attribution=Attribution(name="SebastianBodza", url=SOURCE),
-                    installed=True, version=SOURCE.rsplit("-v", 1)[1], description="Kartoffel TinyVoca Deutsch")
+        meta = dict(attribution=Attribution(name=repo.split("/")[0], url=url),
+                    installed=True, version=version(cfg), description="Kartoffel TinyVoca Deutsch")
         self.info = Info(tts=[TtsProgram(name="Kartoffel-TinyVoca", voices=[
             TtsVoice(name=v, languages=["de_DE"], **meta) for v in self.voices
         ], **meta)])
@@ -76,7 +82,7 @@ class Engine:
             self.cache.move_to_end(key)
             return self.cache[key]
         torch.set_num_threads(self.threads)
-        samples = np.asarray(self.model.synthesize(text, voice=voice, emotion="neutral"))
+        samples = np.asarray(self.model.synthesize(text, voice=voice, **self.kwargs))
         if samples.ndim != 1 or not samples.size or not np.isfinite(samples).all():
             raise ValueError("Ungültige Audiodaten")
         pcm = (np.clip(samples, -1, 1) * 32767).astype("<i2").tobytes()
@@ -93,7 +99,7 @@ class Handler(AsyncEventHandler):
         self.engine = engine
 
     async def handle_event(self, event):
-        e = self.engine
+        e = getattr(self.engine, "engine", self.engine)
         if Describe.is_type(event.type):
             await self.write_event(e.info.event())
             return True
@@ -139,14 +145,24 @@ def settings(path):
 
 async def main():
     opts = settings(Path("/data/options.json"))
+    STORE.mkdir(exist_ok=True, mode=0o755)
     if os.getuid() == 0:
+        os.chown(STORE, 65534, 65534)
+        STORE.chmod(0o755)
         os.setgroups([])
         os.setgid(65534)
         os.setuid(65534)
     logging.basicConfig(level=opts["log_level"])
-    engine = Engine(opts["voice"], opts["threads"], opts["cache_mib"])
-    logging.info("%d Stimmen bereit, Standard %s", len(engine.voices), engine.default)
-    await AsyncServer.from_uri("tcp://0.0.0.0:10250").run(partial(Handler, engine))
+    def factory(folder, meta):
+        return Engine(opts["voice"], opts["threads"], opts["cache_mib"], folder, meta)
+
+    manager = Manager(factory)
+    logging.info("%d Stimmen bereit, Standard %s, Modell v%s (%s@%s, %.12s)",
+                 len(manager.engine.voices), opts["voice"], manager.active["version"],
+                 manager.active["repo"], manager.active["revision"], manager.active["commit"])
+    serve(manager)
+    Thread(target=manager.configure, args=(opts,), daemon=True).start()
+    await AsyncServer.from_uri("tcp://0.0.0.0:10250").run(partial(Handler, manager))
 
 
 if __name__ == "__main__":

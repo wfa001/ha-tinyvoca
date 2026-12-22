@@ -1,3 +1,9 @@
+# Version 0.4.0
+
+- Modellquelle und Revision frei wählen, prüfen, erneut laden und auf den Standard zurücksetzen.
+- Aktive Version und Commit in der Weboberfläche sehen. Wechsel ohne Neustart mit Prüfsumme, Probesynthese, lokalem Cache und Bestätigung bei Rückstufungen.
+- Neue Standardquelle Kartoffel-TinyVoca-Small auf `main` mit Modell 0.6. Die automatische Prüfung folgt der gewählten Quelle.
+
 # Version 0.3.0
 
 - Ansagen mit bis zu 1.500 Zeichen werden in Abschnitten von höchstens 400 Zeichen erzeugt und als ein Audiostream ausgegeben.

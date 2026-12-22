@@ -19,15 +19,11 @@ Die App läuft auf Home-Assistant-Systemen mit App-Store und einem 64-Bit-Prozes
 
 Für häufige Ansagen lässt sich ein Zwischenspeicher aktivieren. Dann kann TinyVoca denselben Satz mit derselben Stimme erneut abspielen, ohne ihn noch einmal zu berechnen.
 
-## Wie erfahre ich von neuen Sprachmodellen?
+## Wie wechsle ich das Sprachmodell?
 
-Beim ersten Start und danach alle 24 Stunden prüft die App, ob SebastianBodza auf Hugging Face eine neue stabile Modellversion veröffentlicht hat. Für jede neue Version erscheint einmalig eine Benachrichtigung in Home Assistant. Im App-Protokoll siehst du, welche Version installiert und welche verfügbar ist.
+Öffne unter **Einstellungen → Apps → Kartoffel TinyVoca → Weboberfläche öffnen** die Modellverwaltung. Dort siehst du die geladene Version, kannst eine Quelle prüfen und das Modell ohne Neustart wechseln. Standard ist `SebastianBodza/Kartoffel-TinyVoca-Small` auf `main`.
 
-Die Meldung bedeutet, dass ein neues Modell vorliegt. Bis es eine passende App-Version gibt, kannst du die bisherige Stimme wie gewohnt verwenden. Wenn du selbst entscheiden möchtest, wann das Modell wechselt, deaktiviere automatische App-Updates und installiere die passende Version im App-Store.
-
-**Datenschutz** – Die App fragt nur den öffentlichen Modellkatalog ab. Deine Texte, Audiodaten und der Home-Assistant-Zugriffsschlüssel bleiben lokal. Für die Benachrichtigung nutzt die App die Core-API von Home Assistant.
-
-**Prüfung abschalten** – Setze in der App-Konfiguration `model_check: false` und starte die App neu. Die [Sprachausgabe funktioniert weiterhin offline](tinyvoca/DOCS.md#modellversionen).
+Die tägliche Prüfung meldet neue kompatible Revisionen. Du entscheidest, wann du sie aktivierst. Die Sprachausgabe läuft lokal. Bei Prüfungen und Downloads erhält Hugging Face Angaben zur Modellquelle. Texte und Audiodaten bleiben lokal.
 
 [Anleitung und Einstellungen](tinyvoca/DOCS.md) · [Versionshinweise](tinyvoca/CHANGELOG.md)
 
@@ -35,4 +31,4 @@ Die Meldung bedeutet, dass ein neues Modell vorliegt. Bis es eine passende App-V
 
 Alle 73 deutschen Stimmen sprechen mit neutralem Ausdruck. Wähle mit `voice` eine Standardstimme wie `f01` oder `m10`. Wenn du im Assist-Profil eine andere Stimme auswählst, hat diese Vorrang.
 
-Die App verwendet [Kartoffel-TinyVoca v0.6 von SebastianBodza](https://huggingface.co/SebastianBodza/Kartoffel-TinyVoca-v0.6) unter [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Die App verwendet [Kartoffel-TinyVoca v0.6 von SebastianBodza](https://huggingface.co/SebastianBodza/Kartoffel-TinyVoca-Small) unter [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

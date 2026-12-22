@@ -49,12 +49,19 @@ Wähle dein bisheriges Assist-Profil und stoppe TinyVoca. Wenn du die App entfer
 
 ## Technische Angaben
 
-Modell und Inferenzcode stammen von [SebastianBodza](https://huggingface.co/SebastianBodza/Kartoffel-TinyVoca-v0.6/tree/b4eecc2dbec76c85449f85801ef22d60a6b60b71) und stehen unter [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Die App überträgt Mono-Audio mit 24 kHz und 16 Bit über [Wyoming](https://www.home-assistant.io/integrations/wyoming/).
+Modell und Inferenzcode stammen von [SebastianBodza](https://huggingface.co/SebastianBodza/Kartoffel-TinyVoca-Small/tree/8999dbabae6f518ec075b91fc05e408ffce8c69a) und stehen unter [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Die App überträgt Mono-Audio mit 24 kHz und 16 Bit über [Wyoming](https://www.home-assistant.io/integrations/wyoming/).
 
 ## Modellversionen
 
-Die App fragt beim ersten Start und danach alle 24 Stunden den öffentlichen Modellkatalog von SebastianBodza auf Hugging Face ab. Sie berücksichtigt stabile Versionsnummern wie v0.6 und v0.10. Im Protokoll stehen die installierte und die neueste gefundene Modellversion. Bei Verbindungsfehlern versucht sie es nach einer Stunde erneut. Die Sprachausgabe funktioniert auch offline.
+Öffne **Einstellungen → Apps → Kartoffel TinyVoca → Weboberfläche öffnen**. Oben siehst du die tatsächlich aktive Modellversion, das Repository, die Revision und den gekürzten Commit. Die App bringt Modell 0.6 mit. Die bisherige Standardquelle wird auf `SebastianBodza/Kartoffel-TinyVoca-Small` und `main` umgestellt. Individuelle Quellen bleiben erhalten.
 
-Bei einer neueren Version erscheint einmalig eine dauerhafte Benachrichtigung in Home Assistant. Dafür benötigt die App Zugriff auf die Core-API. Nur der separate Prüfprozess erhält das Supervisor-Token. Die Anfrage an Hugging Face enthält weder das Token noch Sprachdaten. Mit `model_check: false` und einem Neustart schaltest du die Abfrage ab. Die App-Berechtigung bleibt bestehen.
+1. Gib ein öffentliches Hugging-Face-Repository im Format `Anbieter/Name` und einen Branch, Tag oder Commit ein.
+2. **Quelle prüfen** prüft Erreichbarkeit, Metadaten und Konfiguration. Die Gewichte werden dabei noch nicht geladen.
+3. **Modell aktivieren** nutzt nach der Onlineprüfung eine passende lokale Kopie oder lädt das Modell herunter. Für eine ältere Version wie `v0.4` musst du die Rückstufung für diesen Wechsel bestätigen.
+4. **Erneut herunterladen** lädt die Gewichte auch bei vorhandenem Cache neu. **Standard wiederherstellen** aktiviert den aktuellen Stand von `main` aus der Standardquelle. Beide Aktionen prüfen das Modell vor dem Wechsel.
 
-Das Modell ist an die App-Version gebunden. Warte auf eine passende App-Version und installiere sie im App-Store. Lass automatische App-Updates ausgeschaltet, wenn du den Zeitpunkt selbst bestimmen möchtest.
+Die App hält bis zu vier Downloads zusätzlich zum mitgelieferten Modell vor. Sie prüft Größe, SHA-256, Kompatibilität und eine Probesynthese. Bei Fehlern bleibt das laufende Modell aktiv. Details stehen im Dialog und im App-Protokoll. Die App startet mit dem gespeicherten Modell auch offline. Verwende vertrauenswürdige Quellen mit kompatibler `config.json` und `model.safetensors`. Die Inferenzsoftware kommt aus der App. Neue Architekturen können ein App-Update erfordern.
+
+Alternativ kannst du unter **Konfiguration** die Startvorgaben `model_repository` und `model_revision` ändern und die App neu starten. Die App übernimmt geänderte Vorgaben einmalig. Die Weboberfläche speichert die aktive Auswahl separat. Unveränderte Startvorgaben überschreiben diese Auswahl beim Neustart nicht. Wyoming und die Assist-Profile bleiben bestehen.
+
+Mit `model_check` prüft die App die aktive Quelle täglich auf Änderungen. Ein Hinweis installiert kein Modell. Bei Verbindungsfehlern folgt nach einer Stunde ein neuer Versuch.
