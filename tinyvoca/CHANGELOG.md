@@ -1,3 +1,7 @@
+# Version 0.4.1
+
+- In der Wyoming-Stimmauswahl zeigt Home Assistant für alle 73 Stimmen das jeweilige Kürzel wie `f03` oder `m10` an. Stimmen-IDs und Modell bleiben unverändert.
+
 # Version 0.4.0
 
 - Modellquelle und Revision frei wählen, prüfen, erneut laden und auf den Standard zurücksetzen.

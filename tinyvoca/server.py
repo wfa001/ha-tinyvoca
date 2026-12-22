@@ -73,7 +73,7 @@ class Engine:
         meta = dict(attribution=Attribution(name=repo.split("/")[0], url=url),
                     installed=True, version=version(cfg), description="Kartoffel TinyVoca Deutsch")
         self.info = Info(tts=[TtsProgram(name="Kartoffel-TinyVoca", voices=[
-            TtsVoice(name=v, languages=["de_DE"], **meta) for v in self.voices
+            TtsVoice(name=v, languages=["de_DE"], **dict(meta, description=v)) for v in self.voices
         ], **meta)])
 
     def render(self, text, voice):

@@ -29,6 +29,8 @@ async def test():
         await async_write_event(Describe().event(), writer)
         voices = Info.from_event(await async_read_event(reader)).tts[0].voices
         assert voices[0].name == "m10"
+        assert len({v.description for v in voices}) == 73
+        assert all(v.description == v.name for v in voices)
         print(len(voices), "Stimmen")
         for voice in ["m10", "m10", next(v.name for v in voices if v.name.startswith("f"))]:
             begin = time.monotonic()

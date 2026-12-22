@@ -1,5 +1,5 @@
 name: Kartoffel TinyVoca
-version: "0.4.0"
+version: "0.4.1"
 ingress: true
 ingress_port: 8099
 panel_icon: mdi:account-voice
