@@ -1,3 +1,7 @@
+# Version 0.5.1
+
+- Ausspracheeinträge können auch nach dem Absenken der App-Rechte gespeichert werden. Eigener geschützter Datenordner, automatische Übernahme bestehender Listen und aussagekräftige Fehlerprotokolle.
+
 # Version 0.5.0
 
 - Ausspracheeinträge direkt in der App-Weboberfläche bearbeiten, aktivieren, löschen und als Textvorschau prüfen. Neue Ansagen übernehmen Änderungen sofort ohne Neustart.

@@ -71,7 +71,7 @@ def apply_rules(text, compiled):
 
 
 class Pronunciations:
-    def __init__(self, path=Path("/data/pronunciation.json")):
+    def __init__(self, path=Path("/data/pronunciation/rules.json"), initial_rules=None):
         self.path = Path(path)
         self.lock = RLock()
         if self.path.exists():
@@ -81,7 +81,7 @@ class Pronunciations:
             self.rules = validate(json.loads(self.path.read_text()))
             self.compiled = compile_rules(self.rules)
         else:
-            self.save(DEFAULTS)
+            self.save(DEFAULTS if initial_rules is None else initial_rules)
 
     def get(self):
         with self.lock:

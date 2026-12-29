@@ -1,6 +1,7 @@
 """Internal Home Assistant Ingress page. No published host port."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+import logging
 from pathlib import Path
 import secrets
 from threading import Thread
@@ -91,7 +92,8 @@ class Page(BaseHTTPRequestHandler):
             return self.send(200,json.dumps(self.server.pronunciations.get()),"application/json")
         except (ValueError,TypeError,AttributeError,UnicodeError) as exc:
             return self.send(400,str(exc))
-        except OSError:
+        except OSError as exc:
+            logging.error("Ausspracheliste speichern fehlgeschlagen: %s errno=%s", type(exc).__name__, exc.errno)
             return self.send(500,"Ausspracheliste konnte nicht gespeichert werden; bisherige Regeln bleiben aktiv.")
 
 

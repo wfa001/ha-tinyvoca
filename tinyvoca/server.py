@@ -8,7 +8,7 @@ import sys
 from threading import Thread
 from models import BUNDLED, Manager, STORE, DEFAULT, version
 from manager_ui import serve
-from pronunciation import Pronunciations
+from pronunciation import Pronunciations, validate
 from functools import partial
 from pathlib import Path
 
@@ -20,7 +20,7 @@ from wyoming.info import Attribution, Describe, Info, TtsProgram, TtsVoice
 from wyoming.server import AsyncEventHandler, AsyncServer
 from wyoming.tts import Synthesize
 
-PRONUNCIATIONS = Pronunciations()
+PRONUNCIATIONS = None
 
 MAX_TEXT = 1500
 MAX_SECTION = 400
@@ -147,7 +147,19 @@ def settings(path):
 
 
 async def main():
+    global PRONUNCIATIONS
     opts = settings(Path("/data/options.json"))
+    pronunciation_dir = Path("/data/pronunciation")
+    pronunciation_dir.mkdir(exist_ok=True, mode=0o700)
+    legacy = Path("/data/pronunciation.json")
+    initial_rules = None
+    if not (pronunciation_dir / "rules.json").exists() and legacy.exists():
+        if legacy.stat().st_size > 131072:
+            raise ValueError("Gespeicherte Ausspracheliste ist zu groß.")
+        initial_rules = validate(json.loads(legacy.read_text()))
+    if os.getuid() == 0:
+        os.chown(pronunciation_dir, 65534, 65534)
+        pronunciation_dir.chmod(0o700)
     STORE.mkdir(exist_ok=True, mode=0o755)
     if os.getuid() == 0:
         os.chown(STORE, 65534, 65534)
@@ -155,6 +167,7 @@ async def main():
         os.setgroups([])
         os.setgid(65534)
         os.setuid(65534)
+    PRONUNCIATIONS = Pronunciations(pronunciation_dir / "rules.json", initial_rules=initial_rules)
     logging.basicConfig(level=opts["log_level"])
     def factory(folder, meta):
         return Engine(opts["voice"], opts["threads"], opts["cache_mib"], folder, meta)
