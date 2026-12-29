@@ -61,4 +61,37 @@ form.onsubmit=async ev=>{
 };
 refresh(true).catch(fail)
 </script>
+
+<section style="margin-top:24px">
+<h2>Aussprache</h2>
+<p>Änderungen gelten nach dem Speichern sofort für neue Ansagen. Der Displaytext bleibt unverändert. Leere Liste: keine Ersetzungen. Regeln werden nicht verkettet; bei Überschneidungen gilt der erste Eintrag.</p>
+<div id="rules"></div>
+<nav><button type="button" id="addRule">Eintrag hinzufügen</button><button type="button" id="saveRules">Aussprache speichern</button><button type="button" id="resetRules">Standardwerte wiederherstellen</button></nav>
+<label>Vorschautext<input type="text" id="previewText" maxlength="1500" value="Home Assistant meldet: Der ID.3 ist geladen."></label>
+<button type="button" id="previewRule">Vorschau mit diesen Einträgen</button>
+<p id="previewResult"></p><p role="status" id="ruleStatus"></p>
+</section>
+<script>
+const ruleBox=document.querySelector('#rules'), ruleStatus=document.querySelector('#ruleStatus');
+function row(rule={text:'',replacement:'',variants:[],enabled:true,case_sensitive:false,whole_words:true}){
+ const div=document.createElement('fieldset');div.style='border:1px solid #8886;padding:12px;margin:12px 0;border-radius:10px';
+ for(const [key,label] of [['text','Geschriebener Text'],['replacement','Aussprache'],['variants','Weitere Schreibweisen (durch | getrennt)']]){
+  const lab=document.createElement('label'),input=document.createElement('input');lab.textContent=label;input.type='text';input.dataset.key=key;input.maxLength=key==='variants'?4000:200;input.value=key==='variants'?(rule.variants||[]).join(' | '):rule[key];lab.append(input);div.append(lab);
+ }
+ for(const [key,label] of [['enabled','Aktiv'],['whole_words','Nur ganze Wörter'],['case_sensitive','Groß-/Kleinschreibung beachten']]){
+  const lab=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.dataset.key=key;input.checked=rule[key];lab.append(input,document.createTextNode(' '+label));div.append(lab);
+ }
+ const del=document.createElement('button');del.type='button';del.textContent='Entfernen';del.onclick=()=>div.remove();div.append(del);ruleBox.append(div);
+}
+function showRules(rules){ruleBox.replaceChildren();rules.forEach(row)}
+function values(){return [...ruleBox.children].map(div=>Object.fromEntries([...div.querySelectorAll('input')].map(i=>[i.dataset.key,i.type==='checkbox'?i.checked:i.dataset.key==='variants'?i.value.split('|').map(v=>v.trim()).filter(Boolean):i.value])))}
+async function ruleRequest(path,data){const r=await fetch('./'+path,{method:'POST',headers:{'X-Model-Token':'CSRF_TOKEN','Content-Type':'application/json'},body:JSON.stringify(data)});if(!r.ok)throw Error(await r.text());return r.json()}
+async function actionRule(work){try{await work()}catch(e){ruleStatus.textContent=String(e)}}
+document.querySelector('#addRule').onclick=()=>row();
+document.querySelector('#saveRules').onclick=()=>actionRule(async()=>{showRules(await ruleRequest('pronunciation',values()));ruleStatus.textContent='Gespeichert – neue Ansagen verwenden diese Regeln.'});
+document.querySelector('#resetRules').onclick=()=>{if(confirm('Alle eigenen Ausspracheeinträge durch die beiden Standardwerte ersetzen?'))actionRule(async()=>{showRules(await ruleRequest('pronunciation/reset',{}));ruleStatus.textContent='Standardwerte gespeichert.'})};
+document.querySelector('#previewRule').onclick=()=>actionRule(async()=>{const r=await ruleRequest('pronunciation/preview',{rules:values(),text:document.querySelector('#previewText').value});document.querySelector('#previewResult').textContent=r.text;ruleStatus.textContent='Textvorschau; noch nicht gespeicherte Änderungen sind berücksichtigt.'});
+actionRule(async()=>{const r=await fetch('./pronunciation',{cache:'no-store'});if(!r.ok)throw Error('Ausspracheliste nicht erreichbar');showRules(await r.json())});
+</script>
+
 </html>

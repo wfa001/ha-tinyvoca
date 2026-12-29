@@ -65,3 +65,12 @@ Die App hält bis zu vier Downloads zusätzlich zum mitgelieferten Modell vor. S
 Alternativ kannst du unter **Konfiguration** die Startvorgaben `model_repository` und `model_revision` ändern und die App neu starten. Die App übernimmt geänderte Vorgaben einmalig. Die Weboberfläche speichert die aktive Auswahl separat. Unveränderte Startvorgaben überschreiben diese Auswahl beim Neustart nicht. Wyoming und die Assist-Profile bleiben bestehen.
 
 Mit `model_check` prüft die App die aktive Quelle täglich auf Änderungen. Ein Hinweis installiert kein Modell. Bei Verbindungsfehlern folgt nach einer Stunde ein neuer Versuch.
+
+
+## Eigene Aussprache
+
+Öffne die Weboberfläche der App und dort **Aussprache**. Jeder Eintrag enthält geschriebenen Text, gewünschte Aussprache, optionale Schreibvarianten (mit | getrennt) sowie Aktivierung, Wortgrenzen und Groß-/Kleinschreibung. Speichern gilt sofort für neue Ansagen; laufende Ansagen bleiben unverändert. Die Textvorschau berücksichtigt auch noch nicht gespeicherte Änderungen.
+
+Beim ersten Start werden Home Assistant → Houm Assistent und ID.3 → Eidii drei angelegt, mit den bisherigen Schreibvarianten. Vorhandene Ausspracheliste wird nicht überschrieben; eine leere Liste deaktiviert alle Korrekturen. Standardwerte wiederherstellen ersetzt eigene Einträge erst nach Bestätigung. Maximal 1000 Einträge beziehungsweise 128 KiB, bis zu 200 Zeichen pro Textfeld. Keine regulären Ausdrücke. Regeln beziehen sich auf den Originaltext; an derselben Stelle gewinnt der erste Eintrag. Der Displaytext wird nicht verändert.
+
+Die Datei /data/pronunciation.json gehört zu den persistenten App-Daten und wird mit einer vollständigen Sicherung dieser App erfasst. Schreibfehler lassen die bisher aktiven Regeln unverändert. Beschädigte gespeicherte Listen führen zu einer sichtbaren Startfehlermeldung statt stillschweigendem Zurücksetzen. Für die Wiederherstellung gezielt diese Datei aus einer geprüften App-Sicherung zurückholen.

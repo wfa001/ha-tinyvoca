@@ -27,6 +27,10 @@ Die tägliche Prüfung meldet neue kompatible Revisionen. Du entscheidest, wann 
 
 [Anleitung und Einstellungen](tinyvoca/DOCS.md) · [Versionshinweise](tinyvoca/CHANGELOG.md)
 
+## Wie verbessere ich die Aussprache?
+
+Öffne die Weboberfläche der App und ergänze unter **Aussprache** geschriebenen Text und gewünschte Aussprache. Änderungen gelten nach dem Speichern sofort für neue Ansagen, ohne Update oder Neustart. Die beiden bisherigen Korrekturen für Home Assistant und ID.3 sind als editierbare Standardwerte vorhanden. Eine Textvorschau zeigt das Ergebnis, während der Displaytext unverändert bleibt. [Ausführliche Anleitung](tinyvoca/DOCS.md#eigene-aussprache).
+
 ## Sprachmodell und Stimmen
 
 Alle 73 deutschen Stimmen sprechen mit neutralem Ausdruck. Wähle mit `voice` eine Standardstimme wie `f01` oder `m10`. Wenn du im Assist-Profil eine andere Stimme auswählst, hat diese Vorrang.

@@ -8,6 +8,7 @@ import sys
 from threading import Thread
 from models import BUNDLED, Manager, STORE, DEFAULT, version
 from manager_ui import serve
+from pronunciation import Pronunciations
 from functools import partial
 from pathlib import Path
 
@@ -18,6 +19,8 @@ from wyoming.error import Error
 from wyoming.info import Attribution, Describe, Info, TtsProgram, TtsVoice
 from wyoming.server import AsyncEventHandler, AsyncServer
 from wyoming.tts import Synthesize
+
+PRONUNCIATIONS = Pronunciations()
 
 MAX_TEXT = 1500
 MAX_SECTION = 400
@@ -111,8 +114,7 @@ class Handler(AsyncEventHandler):
         if voice not in e.voices or not 1 <= len(text) <= MAX_TEXT:
             await self.write_event(Error(text="Stimme oder Textlänge ungültig", code="invalid").event())
             return False
-        text = re.sub(r"\bHome\s+Assist[ae]nt\b", "Houm Assistent", text, flags=re.IGNORECASE)
-        text = re.sub(r"\bID[.\s]*3\b", "Eidii drei", text, flags=re.IGNORECASE)
+        text = PRONUNCIATIONS.apply(text)
         fmt = dict(rate=e.model.sample_rate, width=2, channels=1)
         for index, part in enumerate(sections(text)):
             try:
@@ -161,7 +163,7 @@ async def main():
     logging.info("%d Stimmen bereit, Standard %s, Modell v%s (%s@%s, %.12s)",
                  len(manager.engine.voices), opts["voice"], manager.active["version"],
                  manager.active["repo"], manager.active["revision"], manager.active["commit"])
-    serve(manager)
+    serve(manager, pronunciations=PRONUNCIATIONS)
     Thread(target=manager.configure, args=(opts,), daemon=True).start()
     await AsyncServer.from_uri("tcp://0.0.0.0:10250").run(partial(Handler, manager))
 

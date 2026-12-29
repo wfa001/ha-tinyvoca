@@ -1,3 +1,9 @@
+# Version 0.5.0
+
+- Ausspracheeinträge direkt in der App-Weboberfläche bearbeiten, aktivieren, löschen und als Textvorschau prüfen. Neue Ansagen übernehmen Änderungen sofort ohne Neustart.
+- Die zwei bisherigen Korrekturen für Home Assistant und ID.3 werden beim ersten Start als editierbare Standardwerte angelegt. Eigene Regeln bleiben bei Updates erhalten.
+- Dauerhafte, atomare Speicherung in /data/pronunciation.json, mit Schreibvarianten, Wortgrenzen und optionaler Groß-/Kleinschreibung. Keine regulären Ausdrücke oder verketteten Ersetzungen.
+
 # Version 0.4.2
 
 - ID.3, ID3 und ID 3 werden bei der Sprachausgabe als „Eidii drei“ gesprochen. Der angezeigte Text bleibt unverändert.
