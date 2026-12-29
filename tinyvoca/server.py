@@ -112,6 +112,7 @@ class Handler(AsyncEventHandler):
             await self.write_event(Error(text="Stimme oder Textlänge ungültig", code="invalid").event())
             return False
         text = re.sub(r"\bHome\s+Assist[ae]nt\b", "Houm Assistent", text, flags=re.IGNORECASE)
+        text = re.sub(r"\bID[.\s]*3\b", "Eidii drei", text, flags=re.IGNORECASE)
         fmt = dict(rate=e.model.sample_rate, width=2, channels=1)
         for index, part in enumerate(sections(text)):
             try:

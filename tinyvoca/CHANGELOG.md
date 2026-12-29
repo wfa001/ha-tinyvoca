@@ -1,3 +1,7 @@
+# Version 0.4.2
+
+- ID.3, ID3 und ID 3 werden bei der Sprachausgabe als „Eidii drei“ gesprochen. Der angezeigte Text bleibt unverändert.
+
 # Version 0.4.1
 
 - In der Wyoming-Stimmauswahl zeigt Home Assistant für alle 73 Stimmen das jeweilige Kürzel wie `f03` oder `m10` an. Stimmen-IDs und Modell bleiben unverändert.
